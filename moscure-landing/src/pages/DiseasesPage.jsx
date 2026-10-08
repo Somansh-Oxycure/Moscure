@@ -378,8 +378,8 @@ function DiseaseCard({ disease, isOpen, onToggle, onNavigate }) {
         className="relative rounded-2xl overflow-hidden"
         style={{
           background: isOpen
-            ? `linear-gradient(135deg, #111111 0%, ${disease.accentColor}08 100%)`
-            : '#111111',
+            ? `linear-gradient(135deg, var(--color-surface) 0%, ${disease.accentColor}08 100%)`
+            : 'var(--color-surface)',
         }}
       >
         {/* ── Card Header (always visible) ── */}
@@ -653,7 +653,7 @@ function ProtectionStepCard({ step, index, onNavigate }) {
     >
       <div
         className="relative h-full rounded-2xl p-6 flex flex-col gap-4"
-        style={{ background: primary ? 'rgba(0, 245, 212, 0.04)' : '#111111' }}
+        style={{ background: primary ? 'rgba(0, 245, 212, 0.04)' : 'var(--color-surface)' }}
       >
         {/* Top row: step number + icon */}
         <div className="flex items-center justify-between">

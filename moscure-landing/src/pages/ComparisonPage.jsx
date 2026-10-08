@@ -393,7 +393,7 @@ function TableRow({ row, index }) {
       }`}
     >
       {/* Type */}
-      <td className={`px-5 py-4 ${row.isMoscure ? 'sticky left-0 z-10 bg-[#0D1A18]' : 'sticky left-0 z-10 bg-[#111111]'}`}>
+      <td className={`px-5 py-4 ${row.isMoscure ? 'sticky left-0 z-10 bg-surfaceHover' : 'sticky left-0 z-10 bg-surface'}`}>
         <div className="flex items-center gap-2.5 min-w-[160px]">
           {row.isMoscure ? (
             <ShieldCheck size={18} className="text-gradientcyan shrink-0" />

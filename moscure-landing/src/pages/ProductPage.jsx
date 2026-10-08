@@ -55,7 +55,7 @@ function ProductCard({ product, onNavigate }) {
             style={{ background: 'linear-gradient(to bottom, transparent, rgba(17,17,17,0.35))' }}
           />
           {/* Badge overlaid top-left */}
-          <span className={`absolute top-4 left-4 font-mono text-xs uppercase tracking-widest px-3 py-1.5 rounded-full border bg-[#111111]/85 ${product.accentBorder} ${product.accentClass}`}>
+          <span className={`absolute top-4 left-4 font-mono text-xs uppercase tracking-widest px-3 py-1.5 rounded-full border bg-surface shadow-sm ${product.accentBorder} ${product.accentClass}`}>
             {product.badge}
           </span>
         </div>
@@ -446,7 +446,7 @@ function LabTestedSection() {
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="animated-border max-w-5xl mx-auto">
           <div className="bg-surface rounded-2xl p-8 md:p-12 relative overflow-hidden"
-            style={{ background: 'radial-gradient(ellipse 60% 60% at 0% 0%, rgba(0,245,212,0.06) 0%, transparent 60%), #111111' }}>
+            style={{ background: 'radial-gradient(ellipse 60% 60% at 0% 0%, rgba(0,245,212,0.06) 0%, transparent 60%), var(--color-surface)' }}>
             <FlaskConical size={220} className="absolute -bottom-10 -right-10 text-gradientcyan/5 pointer-events-none select-none" strokeWidth={1} />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-14 relative z-10">
               {/* Left */}

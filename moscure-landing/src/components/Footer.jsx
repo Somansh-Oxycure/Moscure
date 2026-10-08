@@ -1,6 +1,7 @@
 import { Instagram, Facebook, Twitter, Linkedin } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import logoImg from '../assets/logo.webp'
+import { useTheme } from '../context/ThemeContext'
 
 const QUICK_LINKS = [
   { label: 'Home', href: '/', page: 'landing' },
@@ -27,6 +28,8 @@ const SOCIALS = [
 ]
 
 export default function Footer({ onNavigate }) {
+  const { isDark } = useTheme()
+
   const handleLink = (link, e) => {
     e.preventDefault()
     if (link.page === 'product') {
@@ -64,7 +67,7 @@ export default function Footer({ onNavigate }) {
                 alt="Moscure UV mosquito trap official logo"
                 width={64}
                 height={64}
-                className="h-16 brightness-125 w-auto object-contain"
+                className={`h-16 w-auto object-contain ${isDark ? 'brightness-125' : 'brightness-0'}`}
               />
             </Link>
             <p className="font-body text-sm text-textMuted leading-relaxed">

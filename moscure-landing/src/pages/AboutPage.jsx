@@ -167,7 +167,7 @@ const SPECIES_PILLS = [
   { name: 'Aedes aegypti',              disease: 'Dengue · Chikungunya', color: '#FF4D6D', bg: 'rgba(255,77,109,0.08)',  border: 'rgba(255,77,109,0.25)' },
   { name: 'Anopheles stephensi',        disease: 'Malaria',              color: '#FFD60A', bg: 'rgba(255,214,10,0.08)',  border: 'rgba(255,214,10,0.25)' },
   { name: 'Culex quinquefasciatus',     disease: 'Filariasis',           color: '#00F5D4', bg: 'rgba(0,245,212,0.08)',   border: 'rgba(0,245,212,0.25)'  },
-  { name: 'All environments tested',    disease: 'Indoor & Outdoor',     color: '#FFFFFF', bg: 'rgba(255,255,255,0.04)', border: 'rgba(255,255,255,0.12)' },
+  { name: 'All environments tested',    disease: 'Indoor & Outdoor',     color: 'var(--color-text-primary)', bg: 'var(--glass-bg)', border: 'var(--glass-border)' },
 ]
 
 const CTA_TRUST = [
@@ -240,9 +240,12 @@ function WordReveal({ text, className = '' }) {
       viewport={{ once: true, margin: '-60px' }}
     >
       {words.map((w, i) => (
-        <motion.span key={i} variants={wordVariant} className="inline-block mr-[0.25em]">
-          {w}
-        </motion.span>
+        <span key={i}>
+          <motion.span variants={wordVariant} className="inline-block">
+            {w}
+          </motion.span>
+          {i !== words.length - 1 ? ' ' : ''}
+        </span>
       ))}
     </motion.span>
   )
@@ -621,7 +624,7 @@ export default function AboutPage({ onNavigate }) {
           className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden"
           aria-hidden="true"
         >
-          <span className="font-display text-[22vw] text-white/[0.02] whitespace-nowrap leading-none">
+          <span className="font-display text-[22vw] text-textPrimary opacity-[0.02] whitespace-nowrap leading-none">
             MOSCURE
           </span>
         </motion.div>
@@ -1027,7 +1030,7 @@ export default function AboutPage({ onNavigate }) {
           className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden"
           aria-hidden="true"
         >
-          <span className="font-display text-[18vw] text-white/[0.025] whitespace-nowrap leading-none">
+          <span className="font-display text-[18vw] text-textPrimary opacity-[0.025] whitespace-nowrap leading-none">
             FAMILY
           </span>
         </motion.div>

@@ -1,5 +1,6 @@
 import { useRef, useEffect } from 'react'
 import { motion, useInView } from 'framer-motion'
+import { useTheme } from '../context/ThemeContext'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import tajLogo from '../assets/Taj_Hotels_logo.svg'
 import oberoiLogo from '../assets/Oberoi_Hotels__Resorts_Logo.svg'
@@ -34,7 +35,7 @@ const ONE_SET = HOTELS.length * CARD_W + (HOTELS.length - 1) * GAP
 // Triple the list so we always have cards on both sides
 const ITEMS = [...HOTELS, ...HOTELS, ...HOTELS]
 
-function HotelCard({ hotel, index, isInView }) {
+function HotelCard({ hotel, index, isInView, isDark }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 24 }}
@@ -44,15 +45,15 @@ function HotelCard({ hotel, index, isInView }) {
       style={{
         minWidth: '300px',
         maxWidth: '300px',
-        background: 'linear-gradient(160deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)',
-        border: '1px solid rgba(255,255,255,0.10)',
+        background: isDark ? 'linear-gradient(160deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)' : 'linear-gradient(160deg, rgba(15,17,16,0.03) 0%, rgba(15,17,16,0.01) 100%)',
+        border: isDark ? '1px solid rgba(255,255,255,0.10)' : '1px solid rgba(15,17,16,0.10)',
       }}
       className="group relative flex-shrink-0 flex flex-col rounded-2xl overflow-hidden cursor-default"
     >
       {/* Top accent line */}
       <div
         className="absolute top-0 left-0 right-0 h-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-10"
-        style={{ background: 'linear-gradient(90deg, #FFD60A, #00F5D4)' }}
+        style={{ background: isDark ? 'linear-gradient(90deg, #FFD60A, #00F5D4)' : 'linear-gradient(90deg, #B36B00, #006A60)' }}
       />
 
       {/* Hover glow */}
@@ -64,7 +65,7 @@ function HotelCard({ hotel, index, isInView }) {
       {/* Logo zone */}
       <div
         className="relative flex items-center justify-center h-36 w-full px-8"
-        style={{ background: 'rgba(255,255,255,0.03)', borderBottom: '1px solid rgba(255,255,255,0.07)' }}
+        style={{ background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(15,17,16,0.03)', borderBottom: isDark ? '1px solid rgba(255,255,255,0.07)' : '1px solid rgba(15,17,16,0.07)' }}
       >
         {hotel.logo ? (
           <img
@@ -74,13 +75,13 @@ function HotelCard({ hotel, index, isInView }) {
             height={100}
             className="w-auto object-contain opacity-75 group-hover:opacity-100 transition-all duration-500"
             style={{
-              filter: 'invert(1) brightness(10) saturate(0)',
+              filter: isDark ? 'invert(1) brightness(10) saturate(0)' : 'invert(0) brightness(0)',
               maxWidth: '200px',
               ...hotel.logoStyle,
             }}
           />
         ) : (
-          <span className="font-display text-5xl text-white/10 group-hover:text-white/20 transition-colors duration-300 select-none">
+          <span className={`font-display text-5xl transition-colors duration-300 select-none ${isDark ? 'text-white/10 group-hover:text-white/20' : 'text-black/10 group-hover:text-black/20'}`}>
             {hotel.name.charAt(0)}
           </span>
         )}
@@ -88,11 +89,11 @@ function HotelCard({ hotel, index, isInView }) {
 
       {/* Text zone */}
       <div className="flex flex-col  items-center px-6 py-5">
-        <span className="font-body font-semibold text-white/85 text-[15px] leading-snug tracking-wide group-hover:text-white transition-colors duration-300">
+        <span className={`font-body font-semibold text-[15px] leading-snug tracking-wide transition-colors duration-300 ${isDark ? 'text-white/85 group-hover:text-white' : 'text-black/70 group-hover:text-black'}`}>
           {hotel.name}
         </span>
-        <div className="mt-2.5 mb-2 h-px bg-gradient-to-r from-white/10 to-transparent group-hover:from-gradientcyan/30 transition-all duration-500" />
-        <span className="font-mono text-[10px] text-white/30 uppercase tracking-[0.18em] group-hover:text-white/55 transition-colors duration-300">
+        <div className={`mt-2.5 mb-2 h-px w-full bg-gradient-to-r ${isDark ? 'from-white/10 to-transparent group-hover:from-gradientcyan/30' : 'from-black/10 to-transparent group-hover:from-gradientcyan/50'} transition-all duration-500`} />
+        <span className={`font-mono text-[10px] uppercase tracking-[0.18em] transition-colors duration-300 ${isDark ? 'text-white/30 group-hover:text-white/55' : 'text-black/40 group-hover:text-black/70'}`}>
           {hotel.location}
         </span>
       </div>
@@ -101,6 +102,7 @@ function HotelCard({ hotel, index, isInView }) {
 }
 
 export default function TrustedByMarquee() {
+  const { isDark } = useTheme()
   const headingRef = useRef(null)
   const scrollRef = useRef(null)
   const isHovered = useRef(false)
@@ -203,12 +205,12 @@ export default function TrustedByMarquee() {
         {/* Left fade */}
         <div
           className="absolute left-6 md:left-12 top-0 bottom-0 w-20 z-10 pointer-events-none"
-          style={{ background: 'linear-gradient(to right, #0a0a0a, transparent)' }}
+          style={{ background: 'linear-gradient(to right, var(--color-background), transparent)' }}
         />
         {/* Right fade */}
         <div
           className="absolute right-6 md:right-12 top-0 bottom-0 w-20 z-10 pointer-events-none"
-          style={{ background: 'linear-gradient(to left, #0a0a0a, transparent)' }}
+          style={{ background: 'linear-gradient(to left, var(--color-background), transparent)' }}
         />
 
         {/* Scrollable track — scrollbar hidden */}
@@ -220,7 +222,7 @@ export default function TrustedByMarquee() {
           onMouseLeave={() => { isHovered.current = false }}
         >
           {ITEMS.map((hotel, i) => (
-            <HotelCard key={i} hotel={hotel} index={i % HOTELS.length} isInView={isInView} />
+            <HotelCard key={i} hotel={hotel} index={i % HOTELS.length} isInView={isInView} isDark={isDark} />
           ))}
         </div>
       </motion.div>
@@ -237,7 +239,7 @@ export default function TrustedByMarquee() {
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.92 }}
           aria-label="Scroll left"
-          className="flex items-center justify-center w-10 h-10 rounded-full border border-white/10 bg-white/[0.03] text-white/40 hover:border-white/25 hover:text-white/80 hover:bg-white/[0.06] transition-all duration-300"
+          className={`flex items-center justify-center w-10 h-10 rounded-full border transition-all duration-300 ${isDark ? 'border-white/10 bg-white/[0.03] text-white/40 hover:border-white/25 hover:text-white/80 hover:bg-white/[0.06]' : 'border-black/10 bg-black/[0.03] text-black/40 hover:border-black/25 hover:text-black/80 hover:bg-black/[0.06]'}`}
         >
           <ChevronLeft size={16} strokeWidth={1.5} />
         </motion.button>
@@ -246,7 +248,7 @@ export default function TrustedByMarquee() {
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.92 }}
           aria-label="Scroll right"
-          className="flex items-center justify-center w-10 h-10 rounded-full border border-white/10 bg-white/[0.03] text-white/40 hover:border-white/25 hover:text-white/80 hover:bg-white/[0.06] transition-all duration-300"
+          className={`flex items-center justify-center w-10 h-10 rounded-full border transition-all duration-300 ${isDark ? 'border-white/10 bg-white/[0.03] text-white/40 hover:border-white/25 hover:text-white/80 hover:bg-white/[0.06]' : 'border-black/10 bg-black/[0.03] text-black/40 hover:border-black/25 hover:text-black/80 hover:bg-black/[0.06]'}`}
         >
           <ChevronRight size={16} strokeWidth={1.5} />
         </motion.button>

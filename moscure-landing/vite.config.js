@@ -41,13 +41,28 @@ function prerenderPlugin(options) {
           args: ['--no-sandbox', '--disable-setuid-sandbox']
         })
         const page = await browser.newPage()
+        
+        await page.setRequestInterception(true)
+        page.on('request', (req) => {
+          const resourceType = req.resourceType()
+          if (
+            resourceType === 'iframe' ||
+            resourceType === 'media' ||
+            req.url().includes('youtube.com') ||
+            req.url().includes('google.com')
+          ) {
+            req.abort()
+          } else {
+            req.continue()
+          }
+        })
 
         for (const route of routes) {
           const url = `${serverUrl}${route}`
           console.log(`[prerender] Rendering route: ${route}`)
           
-          // Navigate and wait for network activity to be idle
-          await page.goto(url, { waitUntil: 'networkidle0', timeout: 30000 })
+          // Navigate and wait for network activity to be mostly idle
+          await page.goto(url, { waitUntil: 'networkidle2', timeout: 60000 })
           
           const html = await page.content()
 

@@ -623,7 +623,7 @@ export default function CheckoutModal({ product, isOpen, onClose, onGoToOrders }
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
             className="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl shadow-2xl border border-white/10"
-            style={{ background: '#0e0e0e' }}
+            style={{ background: 'var(--color-surface)' }}
           >
             <div className="p-6">
               {/* Header */}

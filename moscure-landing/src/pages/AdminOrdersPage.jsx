@@ -253,7 +253,7 @@ function OrderRow({ order, onSave }) {
               )}
 
               {/* Admin Controls Area */}
-              <div className="bg-[#0a0a0a] rounded-xl border border-white/10 p-5">
+              <div className="bg-background rounded-xl border border-borderDefault p-5">
                  <h3 className="text-sm font-mono text-gradientcyan uppercase tracking-wider mb-4 flex items-center gap-2">
                    <Save size={16} /> Admin Controls
                  </h3>
@@ -276,7 +276,7 @@ function OrderRow({ order, onSave }) {
                             key={s.value}
                             value={s.value}
                             disabled={isDisabled}
-                            className={isDisabled ? 'bg-[#0a0a0a] text-white/30' : 'bg-[#0a0a0a] text-white'}
+                            className={isDisabled ? 'bg-background text-textMuted' : 'bg-background text-textPrimary'}
                           >
                             {s.label} {isDisabled ? '(Locked)' : ''}
                           </option>
@@ -464,11 +464,11 @@ function AdminDashboard() {
           <select
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
-            className="bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gradientcyan/50 transition-colors"
+            className="bg-surface border border-borderDefault rounded-lg px-3 py-2.5 text-sm text-textPrimary focus:outline-none focus:border-gradientcyan/50 transition-colors"
           >
-            <option value="all" className="bg-[#0a0a0a]">All Statuses</option>
+            <option value="all" className="bg-background">All Statuses</option>
             {STATUS_OPTIONS.map(s => (
-              <option key={s.value} value={s.value} className="bg-[#0a0a0a]">{s.label}</option>
+              <option key={s.value} value={s.value} className="bg-background">{s.label}</option>
             ))}
           </select>
         </div>

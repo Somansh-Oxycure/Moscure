@@ -74,7 +74,7 @@ const CONTACT_INFO = [
     label: "EMAIL US",
     value: "operations@moscure.com",
     sub: "We'll respond within 24 hours",
-    color: "#00F5D4",
+    color: "var(--color-cyan)",
     href: "mailto:operations@moscure.com",
   },
   {
@@ -83,7 +83,7 @@ const CONTACT_INFO = [
     label: "WHATSAPP US ON :",
     value: "+91-9217339695",
     sub: "Mon–Sat, 9 AM – 6 PM IST",
-    color: "#FFD60A",
+    color: "var(--color-yellow)",
     href: "https://wa.me/919217339695",
   },
   {
@@ -92,7 +92,7 @@ const CONTACT_INFO = [
     label: "VISIT US",
     value: "Gurugram, Haryana",
     sub: "India",
-    color: "#FF4D6D",
+    color: "var(--color-pink)",
     href: null,
   },
   {
@@ -101,7 +101,7 @@ const CONTACT_INFO = [
     label: "BUSINESS HOURS",
     value: "Mon–Sat: 9 AM – 6 PM",
     sub: "Sun: Closed",
-    color: "#00F5D4",
+    color: "var(--color-cyan)",
     href: null,
   },
 ];
@@ -120,55 +120,55 @@ const FAQ_DATA = [
   {
     q: "Is there a warranty on the product?",
     a: "Every Moscure device comes with a comprehensive 1-year manufacturer's warranty covering manufacturing defects and performance issues.",
-    accent: "#FFD60A",
+    accent: "var(--color-yellow)",
   },
   {
     q: "How do I install Moscure?",
     a: "Installation takes less than 5 minutes. Simply place it in the desired location, plug it in, and it begins working immediately. No wires, no chemicals, no setup hassle.",
-    accent: "#FF4D6D",
+    accent: "var(--color-pink)",
   },
   {
     q: "What is your return policy?",
     a: "We offer a 3-day replacement policy if the product is damaged before delivery. Photo and video proof of the damage must be provided for validation.",
-    accent: "#00F5D4",
+    accent: "var(--color-cyan)",
   },
   {
     q: "Is Moscure safe for children and pets?",
     a: "100%. Moscure uses only MLID and Phototaxis light to attract insects — zero chemicals, zero smoke, zero toxins. Specifically designed for homes with babies, toddlers, and pets.",
-    accent: "#FFD60A",
+    accent: "var(--color-yellow)",
   },
   {
     q: "Can I use Moscure outdoors?",
     a: "Yes. The Moscure IPO model is IP-rated for outdoor use and covers up to 3500 sq ft, making it perfect for gardens, terraces, and open spaces.",
-    accent: "#FF4D6D",
+    accent: "var(--color-pink)",
   },
   {
     q: "Does Moscure kill mosquitoes or just repel them?",
     a: "Moscure traps and eliminates mosquitoes. It uses MLID and Phototaxis technology to lure them into a trap where they naturally dehydrate, with no zapping or chemicals.",
-    accent: "#00F5D4",
+    accent: "var(--color-cyan)",
   },
   {
     q: "Does it work against all types of mosquitoes?",
     a: "Yes, Moscure is designed to be effective against common mosquito species, including those that cause dengue and malaria.",
-    accent: "#FFD60A",
+    accent: "var(--color-yellow)",
   },
   {
     q: "What makes Moscure different from other repellents?",
     a: "Moscure focuses on a balance of safety, effectiveness, and user comfort. With zero chemicals, 24/7 passive protection, and up to 3500 sq ft coverage, it is designed for everyday use — safe for kids, pets, and the whole family.",
-    accent: "#FF4D6D",
+    accent: "var(--color-pink)",
   },
 ];
 
 const HERO_STATS = [
-  { value: "< 24h", label: "Response Time", color: "#00F5D4" },
-  { value: "6 Days", label: "Support Available", color: "#FFD60A" },
-  { value: "1 Yr", label: "Product Warranty", color: "#FF4D6D" },
+  { value: "< 24h", label: "Response Time", color: "var(--color-cyan)" },
+  { value: "6 Days", label: "Support Available", color: "var(--color-yellow)" },
+  { value: "1 Yr", label: "Product Warranty", color: "var(--color-pink)" },
 ];
 
 const TRUST_ITEMS = [
-  { icon: Shield, label: "Chemical-Free Product", color: "#00F5D4" },
-  { icon: Headphones, label: "Dedicated Customer Support", color: "#FFD60A" },
-  { icon: Trophy, label: "3-Day Damage Replacement", color: "#FF4D6D" },
+  { icon: Shield, label: "Chemical-Free Product", color: "var(--color-cyan)" },
+  { icon: Headphones, label: "Dedicated Customer Support", color: "var(--color-yellow)" },
+  { icon: Trophy, label: "3-Day Damage Replacement", color: "var(--color-pink)" },
 ];
 
 // ─── FormField ────────────────────────────────────────────────────────────────
@@ -176,7 +176,7 @@ const TRUST_ITEMS = [
 function FormField({ icon: Icon, label, error, children }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-white/70">
+      <label className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-textPrimary opacity-[70%]">
         {Icon && <Icon size={11} className="opacity-80" />}
         {label}
       </label>
@@ -227,7 +227,7 @@ function FaqItem({ item, index }) {
               boxShadow: `0 0 6px ${item.accent}80`,
             }}
           />
-          <span className="font-body text-[15px] text-textPrimary font-medium group-hover:text-white transition-colors">
+          <span className="font-body text-[15px] text-textPrimary font-medium group-hover:text-textPrimary transition-colors">
             {item.q}
           </span>
         </div>
@@ -363,7 +363,7 @@ function BottomCtaSection({ onNavigate }) {
             whileTap={{ scale: 0.97 }}
             className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-mono text-sm uppercase tracking-widest text-background font-bold transition-all duration-300"
             style={{
-              background: "linear-gradient(135deg, #00F5D4, #FFD60A)",
+              background: "linear-gradient(135deg, var(--color-cyan), var(--color-yellow))",
               boxShadow: "0 0 30px rgba(0,245,212,0.3)",
             }}
           >
@@ -380,7 +380,7 @@ function BottomCtaSection({ onNavigate }) {
               backgroundColor: "rgba(255,255,255,0.06)",
             }}
             whileTap={{ scale: 0.97 }}
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-mono text-sm uppercase tracking-widest text-white border border-white/20 bg-transparent transition-all duration-300"
+            className="inline-flex items-center gap-2 px-8 py-4 rounded-full font-mono text-sm uppercase tracking-widest text-textPrimary border border-borderDefault bg-transparent transition-all duration-300"
           >
             View Products
             <ArrowRight size={14} />
@@ -534,10 +534,10 @@ export default function ContactPage({ onNavigate }) {
   };
 
   const inputClass = (field) =>
-    `w-full bg-[#1C1C1C] border rounded-xl px-4 py-3.5 font-body text-sm text-white placeholder:text-white/30 focus:outline-none transition-all duration-200 contact-input ${
+    `w-full bg-surfaceHover border rounded-xl px-4 py-3.5 font-body text-sm text-textPrimary placeholder:text-textMuted focus:outline-none transition-all duration-200 contact-input ${
           errors[field]
         ? "border-gradientpink/70 focus:border-gradientpink focus:ring-2 focus:ring-gradientpink/15"
-        : "border-white/10 hover:border-white/20 focus:border-gradientcyan/70 focus:ring-2 focus:ring-gradientcyan/10"
+        : "border-borderDefault hover:border-borderDefault focus:border-gradientcyan/70 focus:ring-2 focus:ring-gradientcyan/10"
     }`;
 
   return (
@@ -686,13 +686,13 @@ export default function ContactPage({ onNavigate }) {
               className="lg:sticky lg:top-28"
             >
               <div className="animated-border">
-                <div className="bg-[#141414] rounded-2xl p-8 md:p-10">
+                <div className="bg-surface rounded-2xl p-8 md:p-10">
                   {/* Form header */}
                   <div className="mb-8">
                     <span className="font-mono text-[10px] uppercase tracking-widest text-gradientcyan">
                       📋 Send a Message
                     </span>
-                    <h2 className="mt-2 font-display text-4xl md:text-5xl text-white leading-none">
+                    <h2 className="mt-2 font-display text-4xl md:text-5xl text-textPrimary leading-none">
                       WRITE TO{" "}
                       <span className="gradient-text-cyan-pink">US</span>
                     </h2>
@@ -735,7 +735,7 @@ export default function ContactPage({ onNavigate }) {
                           />
                         </motion.div>
 
-                        <h3 className="font-display text-3xl text-white mt-2">
+                        <h3 className="font-display text-3xl text-textPrimary mt-2">
                           MESSAGE SENT!
                         </h3>
                         <p className="font-body text-sm text-textMuted max-w-sm leading-relaxed">
@@ -755,7 +755,7 @@ export default function ContactPage({ onNavigate }) {
                               message: "",
                             });
                           }}
-                          className="mt-4 font-mono text-xs uppercase tracking-widest text-textMuted hover:text-white border border-borderDefault hover:border-white/30 rounded-full px-6 py-2.5 transition-colors duration-200"
+                          className="mt-4 font-mono text-xs uppercase tracking-widest text-textMuted hover:text-textPrimary border border-borderDefault hover:border-textMuted rounded-full px-6 py-2.5 transition-colors duration-200"
                         >
                           Send Another Message
                         </button>
@@ -886,7 +886,7 @@ export default function ContactPage({ onNavigate }) {
                             }
                             className={`${inputClass("message")} resize-none`}
                           />
-                          <p className="text-right font-mono text-[10px] text-white/30 -mt-1">
+                          <p className="text-right font-mono text-[10px] text-textPrimary opacity-[30%] -mt-1">
                             {formData.message.length} chars
                           </p>
                         </FormField>
@@ -901,7 +901,7 @@ export default function ContactPage({ onNavigate }) {
                           style={{
                             background: sending
                               ? "rgba(0,245,212,0.35)"
-                              : "linear-gradient(135deg, #00F5D4, #FFD60A)",
+                              : "linear-gradient(135deg, var(--color-cyan), var(--color-yellow))",
                             boxShadow: sending
                               ? "none"
                               : "0 0 30px rgba(0,245,212,0.3)",
@@ -929,7 +929,7 @@ export default function ContactPage({ onNavigate }) {
                           )}
                         </motion.button>
 
-                        <p className="text-center font-mono text-[10px] text-white/25 uppercase tracking-wider">
+                        <p className="text-center font-mono text-[10px] text-textPrimary opacity-[25%] uppercase tracking-wider">
                           Your details are kept private and never shared.
                         </p>
                       </motion.form>
@@ -955,7 +955,7 @@ export default function ContactPage({ onNavigate }) {
                 <span className="font-mono text-[10px] uppercase tracking-widest text-gradientcyan">
                   📍 Our Details
                 </span>
-                <h2 className="mt-2 font-display text-4xl md:text-5xl text-white leading-none">
+                <h2 className="mt-2 font-display text-4xl md:text-5xl text-textPrimary leading-none">
                   FIND US{" "}
                   <span className="gradient-text-pink-yellow">HERE</span>
                 </h2>
@@ -1003,7 +1003,7 @@ export default function ContactPage({ onNavigate }) {
                         >
                           {item.label}
                         </p>
-                        <p className="font-body text-[13px] font-semibold text-white leading-tight break-words">
+                        <p className="font-body text-[13px] font-semibold text-textPrimary leading-tight break-words">
                           {item.value}
                         </p>
                         <p className="font-body text-[11px] text-textMuted mt-0.5 leading-snug">
@@ -1039,8 +1039,8 @@ export default function ContactPage({ onNavigate }) {
                 custom={0.5}
                 className="animated-border"
               >
-                <div className="bg-[#141414] rounded-2xl p-5">
-                  <p className="font-mono text-[10px] uppercase tracking-widest text-white/50 mb-4">
+                <div className="bg-surface rounded-2xl p-5">
+                  <p className="font-mono text-[10px] uppercase tracking-widest text-textPrimary opacity-[50%] mb-4">
                     Why Choose Moscure
                   </p>
                   <div className="flex flex-col gap-3">
@@ -1060,7 +1060,7 @@ export default function ContactPage({ onNavigate }) {
                           >
                             <Icon size={15} style={{ color: trust.color }} />
                           </div>
-                          <span className="font-body text-[13px] text-white/75 group-hover:text-white transition-colors duration-200 leading-snug">
+                          <span className="font-body text-[13px] text-textPrimary opacity-[75%] group-hover:text-textPrimary transition-colors duration-200 leading-snug">
                             {trust.label}
                           </span>
                         </div>

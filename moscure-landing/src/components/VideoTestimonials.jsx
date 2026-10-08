@@ -1,11 +1,45 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Volume2 } from 'lucide-react'
+import { Volume2, ChevronLeft, ChevronRight } from 'lucide-react'
 
 export default function VideoTestimonials({ accent = 'cyan' }) {
   // Master list of all video IDs used across the pages
-  const videoIds = ['IaXg1IM96S0', 'Ps9vQaeOXAw', 'fxRRmOhtzek', 'BXlIOvM3LpE', 'GaSK2J-HMy4', 'ddaxKgiJzOY', 'uO3goxBOjOM']
+  const videoIds = [
+    'e6l65u-VTco',
+    '6Jhy1qStPtc',
+    'QUULhHvh_O0',
+    'ndeYATPmRnY',
+    'BXlIOvM3LpE',
+    'Ps9vQaeOXAw',
+    'GaSK2J-HMy4',
+    'IaXg1IM96S0',
+    'uO3goxBOjOM',
+    'fxRRmOhtzek',
+    'ZwHi3hpjflw'
+  ]
   const [expandedVideo, setExpandedVideo] = useState(null)
+  const scrollContainerRef = useRef(null)
+
+  // Prevent body scroll when a video is expanded
+  useEffect(() => {
+    if (expandedVideo) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = 'unset'
+    }
+
+    return () => {
+      document.body.style.overflow = 'unset'
+    }
+  }, [expandedVideo])
+
+  const scroll = (direction) => {
+    if (scrollContainerRef.current) {
+      const container = scrollContainerRef.current
+      const scrollAmount = direction === 'left' ? -container.offsetWidth + 60 : container.offsetWidth - 60
+      container.scrollBy({ left: scrollAmount, behavior: 'smooth' })
+    }
+  }
 
   const gradientClass = accent === 'yellow' ? 'text-gradientyellow' : 'text-gradientcyan'
 
@@ -63,8 +97,26 @@ export default function VideoTestimonials({ accent = 'cyan' }) {
           </h2>
         </motion.div>
 
-        <div className="relative">
+        <div className="relative group/carousel">
+          {/* Navigation Buttons */}
+          <button
+            onClick={() => scroll('left')}
+            className="absolute left-2 md:-left-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-12 md:h-12 rounded-full bg-black/60 hover:bg-black/90 border border-white/20 text-white flex items-center justify-center backdrop-blur-md opacity-100 md:opacity-0 group-hover/carousel:opacity-100 transition-all duration-300 shadow-xl shadow-black/50"
+            aria-label="Scroll left"
+          >
+            <ChevronLeft className="w-5 h-5 md:w-6 md:h-6" />
+          </button>
+          
+          <button
+            onClick={() => scroll('right')}
+            className="absolute right-2 md:-right-6 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-12 md:h-12 rounded-full bg-black/60 hover:bg-black/90 border border-white/20 text-white flex items-center justify-center backdrop-blur-md opacity-100 md:opacity-0 group-hover/carousel:opacity-100 transition-all duration-300 shadow-xl shadow-black/50"
+            aria-label="Scroll right"
+          >
+            <ChevronRight className="w-5 h-5 md:w-6 md:h-6" />
+          </button>
+
           <div
+            ref={scrollContainerRef}
             className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-4 hide-scrollbar"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
@@ -76,12 +128,12 @@ export default function VideoTestimonials({ accent = 'cyan' }) {
 
             {videoIds.map((id, index) => (
               <motion.div
-                key={id}
+                key={`${id}-${index}`}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-40px' }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="snap-start shrink-0 w-[85%] sm:w-[calc(50%-8px)] md:w-[calc(33.333%-11px)] lg:w-[calc(25%-12px)] relative rounded-2xl overflow-hidden bg-surface border border-borderDefault cursor-pointer group"
+                className="snap-start shrink-0 w-[75%] sm:w-[calc(50%-8px)] md:w-[calc(33.333%-11px)] lg:w-[calc(25%-12px)] relative rounded-2xl overflow-hidden bg-surface border border-borderDefault cursor-pointer group"
                 style={{ aspectRatio: '9/16' }}
                 onClick={() => setExpandedVideo(id)}
               >

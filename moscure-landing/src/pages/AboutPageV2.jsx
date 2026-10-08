@@ -112,9 +112,12 @@ function WordReveal({ text, className, stagger = 0.025, delay = 0 }) {
       viewport={{ once: true, margin: '-60px' }}
     >
       {words.map((w, i) => (
-        <motion.span key={i} variants={word} style={{ display: 'inline-block', marginRight: '0.28em' }}>
-          {w}
-        </motion.span>
+        <span key={i}>
+          <motion.span variants={word} style={{ display: 'inline-block' }}>
+            {w}
+          </motion.span>
+          {i !== words.length - 1 ? ' ' : ''}
+        </span>
       ))}
     </motion.p>
   )
@@ -165,11 +168,11 @@ function ChapterHeading({  line1, line2, accentLine = 2, accentColor }) {
     >
       
       <h2 className="font-display leading-none">
-        <span className={`block text-5xl md:text-7xl lg:text-8xl ${accentLine === 1 ? '' : 'text-white'}`}
+        <span className={`block text-5xl md:text-7xl lg:text-8xl ${accentLine === 1 ? '' : 'text-textPrimary'}`}
           style={accentLine === 1 ? { color: accentColor } : {}}>
           {line1}
         </span>
-        <span className={`block text-5xl md:text-7xl lg:text-8xl ${accentLine === 2 ? '' : 'text-white'}`}
+        <span className={`block text-5xl md:text-7xl lg:text-8xl ${accentLine === 2 ? '' : 'text-textPrimary'}`}
           style={accentLine === 2 ? { color: accentColor } : {}}>
           {line2}
         </span>
@@ -194,7 +197,7 @@ function PillarCard({ pillar, index }) {
         >
           <Icon size={22} color={color} />
         </div>
-        <h4 className="font-display text-2xl text-white">{title}</h4>
+        <h4 className="font-display text-2xl text-textPrimary">{title}</h4>
         <p className="font-body text-sm text-textMuted leading-relaxed flex-1">{body}</p>
       </div>
     </motion.div>
@@ -230,7 +233,7 @@ function CSRRow({ text, index }) {
       className="flex items-start gap-3 py-4 border-b border-borderDefault/50 last:border-0"
     >
       <span className="mt-[7px] flex-shrink-0 w-1.5 h-1.5 rounded-full bg-gradientcyan" />
-      <span className="font-body text-base text-white/80 leading-relaxed">{text}</span>
+      <span className="font-body text-base text-textPrimary opacity-[80%] leading-relaxed">{text}</span>
     </motion.div>
   )
 }
@@ -337,7 +340,7 @@ Source: Moscure “Problem in Your Area” Form
   }
 
   const inputClass = (field) =>
-    `w-full bg-surfaceHover border border-borderDefault rounded-xl px-4 py-3.5 text-white font-body text-base placeholder-textMuted/60 focus:outline-none transition-all duration-200 ${
+    `w-full bg-surfaceHover border border-borderDefault rounded-xl px-4 py-3.5 text-textPrimary font-body text-base placeholder-textMuted/60 focus:outline-none transition-all duration-200 ${
       errors[field]
         ? "border-gradientpink/70 focus:border-gradientpink focus:ring-2 focus:ring-gradientpink/15"
         : "focus:border-gradientcyan focus:shadow-[0_0_0_3px_rgba(0,245,212,0.1)]"
@@ -364,7 +367,7 @@ Source: Moscure “Problem in Your Area” Form
           className="text-center py-16"
         >
           <div className="text-gradientcyan text-6xl mb-5">✓</div>
-          <p className="font-display text-4xl text-white mb-3">Thank You!</p>
+          <p className="font-display text-4xl text-textPrimary mb-3">Thank You!</p>
           <p className="font-body text-textMuted">
             We've received your message. Our team will reach out within 24 hours.
           </p>
@@ -372,7 +375,7 @@ Source: Moscure “Problem in Your Area” Form
       ) : (
         <div className="animated-border rounded-2xl">
           <div className="bg-surface rounded-2xl p-8">
-            <p className="font-body font-semibold text-white text-lg mb-1">
+            <p className="font-body font-semibold text-textPrimary text-lg mb-1">
               Get Protection For Your Area
             </p>
             <p className="font-body text-sm text-textMuted mb-8">
@@ -480,7 +483,7 @@ export default function AboutPageV2({ onNavigate }) {
 
         {/* Watermark */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden" aria-hidden="true">
-          <span className="font-display text-[22vw] text-white/[0.02] whitespace-nowrap leading-none">
+          <span className="font-display text-[22vw] text-textPrimary opacity-[0.02] whitespace-nowrap leading-none">
             MOSCURE
           </span>
         </div>
@@ -509,7 +512,7 @@ export default function AboutPageV2({ onNavigate }) {
                 <motion.span
                   variants={{ hidden: { opacity: 0, y: 60 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } } }}
                   className={`font-display text-6xl md:text-8xl lg:text-[9rem] block leading-none ${
-                    i === 1 ? 'gradient-text-cyan-pink' : 'text-white'
+                    i === 1 ? 'gradient-text-cyan-pink' : 'text-textPrimary'
                   }`}
                 >
                   {line}
@@ -530,7 +533,7 @@ export default function AboutPageV2({ onNavigate }) {
           {/* Tagline */}
           <WordReveal
             text="Beyond mosquito control — a commitment to public health, chemical-free living, and every family's right to protection."
-            className="font-body text-xl md:text-2xl text-white/70 leading-[1.8] max-w-2xl"
+            className="font-body text-xl md:text-2xl text-textPrimary opacity-[70%] leading-[1.8] max-w-2xl"
             stagger={0.025}
             delay={0.8}
           />
@@ -580,7 +583,7 @@ export default function AboutPageV2({ onNavigate }) {
               <div className="overflow-hidden" key={i}>
                 <motion.span
                   variants={{ hidden: { opacity: 0, y: 60 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } } }}
-                  className="font-display text-5xl md:text-7xl lg:text-8xl text-white block leading-none"
+                  className="font-display text-5xl md:text-7xl lg:text-8xl text-textPrimary block leading-none"
                   style={line === 'RESPONSIBILITY' ? { borderBottom: '3px solid #FF4D6D', display: 'inline-block' } : {}}
                 >
                   {line}
@@ -603,27 +606,27 @@ export default function AboutPageV2({ onNavigate }) {
           <div className="flex flex-col gap-8">
             <WordReveal
               text="There was always something unsettling about the way we lived with mosquitoes."
-              className="font-body text-lg md:text-xl text-white/85 leading-[1.9]"
+              className="font-body text-lg md:text-xl text-textPrimary opacity-[85%] leading-[1.9]"
               stagger={0.025}
             />
             <WordReveal
               text="Not the bites. Not the irritation. But the acceptance."
-              className="font-body text-xl text-white font-medium leading-[1.9]"
+              className="font-body text-xl text-textPrimary font-medium leading-[1.9]"
               stagger={0.06}
             />
             <WordReveal
               text="For something so small, mosquitoes have quietly remained one of the most dangerous threats to human life — spreading diseases like dengue, malaria, and chikungunya, affecting millions every year."
-              className="font-body text-lg md:text-xl text-white/85 leading-[1.9]"
+              className="font-body text-lg md:text-xl text-textPrimary opacity-[85%] leading-[1.9]"
               stagger={0.025}
             />
             <WordReveal
               text="Somewhere along the way, a compromise became normal: to protect ourselves from mosquitoes, we had to expose ourselves to something else."
-              className="font-body text-lg md:text-xl text-white/85 leading-[1.9]"
+              className="font-body text-lg md:text-xl text-textPrimary opacity-[85%] leading-[1.9]"
               stagger={0.025}
             />
             <WordReveal
               text="That never felt right."
-              className="font-body text-xl text-white font-medium leading-[1.9]"
+              className="font-body text-xl text-textPrimary font-medium leading-[1.9]"
               stagger={0.06}
             />
           </div>
@@ -659,7 +662,7 @@ export default function AboutPageV2({ onNavigate }) {
           >
             <div className="relative bg-surface rounded-2xl px-10 py-10">
               <span className="font-display text-[7rem] leading-none text-gradientyellow/30 absolute -top-4 left-4 select-none">"</span>
-              <p className="font-body text-2xl md:text-4xl text-white font-light italic leading-tight relative z-10 pl-4">
+              <p className="font-body text-2xl md:text-4xl text-textPrimary font-light italic leading-tight relative z-10 pl-4">
                 Why does protection have to come with side effects?
               </p>
               <span className="font-display text-[7rem] leading-none text-gradientyellow/30 absolute -bottom-10 right-4 select-none">"</span>
@@ -669,17 +672,17 @@ export default function AboutPageV2({ onNavigate }) {
           <div className="flex flex-col gap-8">
             <WordReveal
               text="What started as curiosity quickly became something deeper."
-              className="font-body text-lg md:text-xl text-white/85 leading-[1.9]"
+              className="font-body text-lg md:text-xl text-textPrimary opacity-[85%] leading-[1.9]"
               stagger={0.025}
             />
             <WordReveal
               text="This wasn't just a product problem. It was a gap in how we approached everyday health and safety."
-              className="font-body text-lg md:text-xl text-white/85 leading-[1.9]"
+              className="font-body text-lg md:text-xl text-textPrimary opacity-[85%] leading-[1.9]"
               stagger={0.025}
             />
             <WordReveal
               text="We realized that mosquito protection had always been treated as a temporary fix — not as a problem worth solving completely."
-              className="font-body text-lg md:text-xl text-white/85 leading-[1.9]"
+              className="font-body text-lg md:text-xl text-textPrimary opacity-[85%] leading-[1.9]"
               stagger={0.025}
             />
             <WordReveal
@@ -711,12 +714,12 @@ export default function AboutPageV2({ onNavigate }) {
             <div className="flex flex-col gap-6">
               <WordReveal
                 text="We didn't set out to improve what already existed. We stepped back."
-                className="font-body text-lg md:text-xl text-white/85 leading-[1.9]"
+                className="font-body text-lg md:text-xl text-textPrimary opacity-[85%] leading-[1.9]"
                 stagger={0.025}
               />
               <WordReveal
                 text='Instead of asking "How do we repel mosquitoes better?" we asked:'
-                className="font-body text-lg md:text-xl text-white/85 leading-[1.9]"
+                className="font-body text-lg md:text-xl text-textPrimary opacity-[85%] leading-[1.9]"
                 stagger={0.025}
               />
             </div>
@@ -737,17 +740,17 @@ export default function AboutPageV2({ onNavigate }) {
           <div className="flex flex-col gap-8 max-w-2xl">
             <WordReveal
               text="That question led to years of research, experimentation, and refinement."
-              className="font-body text-lg md:text-xl text-white/85 leading-[1.9]"
+              className="font-body text-lg md:text-xl text-textPrimary opacity-[85%] leading-[1.9]"
               stagger={0.025}
             />
             <WordReveal
               text="We studied mosquito behavior. We tested technologies. We built, failed, rebuilt, and improved."
-              className="font-body text-lg md:text-xl text-white font-medium leading-[1.9]"
+              className="font-body text-lg md:text-xl text-textPrimary font-medium leading-[1.9]"
               stagger={0.04}
             />
             <WordReveal
               text="Not to create another option — but to create a different approach entirely."
-              className="font-body text-lg md:text-xl text-white/85 leading-[1.9]"
+              className="font-body text-lg md:text-xl text-textPrimary opacity-[85%] leading-[1.9]"
               stagger={0.025}
             />
           </div>
@@ -779,10 +782,10 @@ export default function AboutPageV2({ onNavigate }) {
             className="realization-strip border-borderDefault py-8 my-8 -mx-6 px-6"
           >
             <div className="max-w-2xl mx-auto text-center">
-              <p className="font-body text-xl md:text-2xl text-white font-medium leading-snug">
+              <p className="font-body text-xl md:text-2xl text-textPrimary font-medium leading-snug">
                 Mosquitoes are not a seasonal inconvenience.
               </p>
-              <p className="font-body text-lg md:text-xl text-white/70 mt-1">
+              <p className="font-body text-lg md:text-xl text-textPrimary opacity-[70%] mt-1">
                 They are a public health challenge.
               </p>
             </div>
@@ -791,28 +794,28 @@ export default function AboutPageV2({ onNavigate }) {
           <div className="flex flex-col gap-8 max-w-2xl">
             <WordReveal
               text="And solving that comes with responsibility."
-              className="font-body text-lg md:text-xl text-white/85 leading-[1.9]"
+              className="font-body text-lg md:text-xl text-textPrimary opacity-[85%] leading-[1.9]"
               stagger={0.025}
             />
             <WordReveal
               text="At Moscure, we began to see our role differently — not just as innovators, but as contributors to a larger cause."
-              className="font-body text-lg md:text-xl text-white/85 leading-[1.9]"
+              className="font-body text-lg md:text-xl text-textPrimary opacity-[85%] leading-[1.9]"
               stagger={0.025}
             />
             <div className="flex flex-col gap-1">
               <WordReveal
                 text="A cause where protection should not depend on awareness,"
-                className="font-body text-lg md:text-xl text-white/90 leading-[1.9]"
+                className="font-body text-lg md:text-xl text-textPrimary opacity-[90%] leading-[1.9]"
                 stagger={0.035}
               />
               <WordReveal
                 text="income,"
-                className="font-body text-lg md:text-xl text-white/70 leading-[1.9]"
+                className="font-body text-lg md:text-xl text-textPrimary opacity-[70%] leading-[1.9]"
                 stagger={0.05}
               />
               <WordReveal
                 text="or access."
-                className="font-body text-lg md:text-xl text-white/50 leading-[1.9]"
+                className="font-body text-lg md:text-xl text-textPrimary opacity-[50%] leading-[1.9]"
                 stagger={0.06}
               />
             </div>
@@ -838,7 +841,7 @@ export default function AboutPageV2({ onNavigate }) {
           <div className="max-w-2xl mb-8">
             <WordReveal
               text="Today, our work extends beyond products. We are committed to:"
-              className="font-body text-lg md:text-xl text-white/85 leading-[1.9]"
+              className="font-body text-lg md:text-xl text-textPrimary opacity-[85%] leading-[1.9]"
               stagger={0.025}
             />
           </div>
@@ -859,7 +862,7 @@ export default function AboutPageV2({ onNavigate }) {
           {/* Closing line */}
           <WordReveal
             text="Because the real impact of protection is not measured in units sold — but in risks reduced, and lives made safer."
-            className="font-body text-lg md:text-xl text-white/80 italic text-center max-w-2xl mx-auto mt-10 leading-relaxed"
+            className="font-body text-lg md:text-xl text-textPrimary opacity-[80%] italic text-center max-w-2xl mx-auto mt-10 leading-relaxed"
             stagger={0.04}
           />
         </div>
@@ -886,7 +889,7 @@ export default function AboutPageV2({ onNavigate }) {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: '-60px' }}
-            className="font-body text-lg text-white/70 mb-8 max-w-2xl"
+            className="font-body text-lg text-textPrimary opacity-[70%] mb-8 max-w-2xl"
           >
             We envision a world where:
           </motion.p>
@@ -977,7 +980,7 @@ export default function AboutPageV2({ onNavigate }) {
 
         {/* Watermark */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden select-none">
-          <span className="font-display text-[15vw] text-white/[0.02] leading-none">PROTECT</span>
+          <span className="font-display text-[15vw] text-textPrimary opacity-[0.02] leading-none">PROTECT</span>
         </div>
 
         <div className="relative max-w-6xl mx-auto px-6">
@@ -1009,15 +1012,15 @@ export default function AboutPageV2({ onNavigate }) {
                 Because no life should be lost due to lack of protection.
               </p>
 
-              <h2 className="font-display text-5xl md:text-7xl text-white leading-none mb-2">
+              <h2 className="font-display text-5xl md:text-7xl text-textPrimary leading-none mb-2">
                 Mosquito Problems<br />
                 <span className="text-gradientcyan">IN YOUR AREA?</span>
               </h2>
 
-              <h3 className="font-display text-4xl text-white leading-none mb-3">
+              <h3 className="font-display text-4xl text-textPrimary leading-none mb-3">
                 We Can Help!
               </h3>
-              <p className="font-body text-lg text-white/80 leading-normal  mb-4">
+              <p className="font-body text-lg text-textPrimary opacity-[80%] leading-normal  mb-4">
                 If you're facing mosquito issues in your area, we're here to provide effective, chemical-free solutions.
               </p>
 
@@ -1025,7 +1028,7 @@ export default function AboutPageV2({ onNavigate }) {
 
               <a
                 href="https://wa.me/919217339695"
-                className="font-body text-2xl text-white font-medium hover:text-gradientcyan transition-colors duration-200 flex items-center gap-3 mb-8"
+                className="font-body text-2xl text-textPrimary font-medium hover:text-gradientcyan transition-colors duration-200 flex items-center gap-3 mb-8"
               >
                 📞 +91 9217339695
               </a>
@@ -1035,7 +1038,7 @@ export default function AboutPageV2({ onNavigate }) {
                 {['We\'ll visit your area', 'Free assessment', 'No obligation'].map((p) => (
                   <div key={p} className="flex items-center gap-3 py-1.5">
                     <CheckCircle2 size={16} className="text-gradientcyan shrink-0" />
-                    <span className="font-body text-sm text-white">{p}</span>
+                    <span className="font-body text-sm text-textPrimary">{p}</span>
                   </div>
                 ))}
               </div>

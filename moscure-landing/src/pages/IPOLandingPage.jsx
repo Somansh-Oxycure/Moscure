@@ -942,7 +942,7 @@ export default function IPOLandingPage({ onNavigate }) {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* Global */}
-              <div className="bg-[#111111] border border-white/10 rounded-xl p-8 pb-10">
+              <div className="bg-surface border border-borderDefault rounded-xl p-8 pb-10">
                 <div className="flex items-center gap-5 border-b border-white/10 pb-6 mb-8">
                   <div className="w-16 h-16 rounded-full border-2 border-gradientyellow flex items-center justify-center shrink-0">
                     <Globe className="w-8 h-8 text-gradientyellow" />
@@ -981,7 +981,7 @@ export default function IPOLandingPage({ onNavigate }) {
               </div>
 
               {/* India */}
-              <div className="bg-[#111111] border border-white/10 rounded-xl p-8 pb-10">
+              <div className="bg-surface border border-borderDefault rounded-xl p-8 pb-10">
                 <div className="flex items-center gap-5 border-b border-white/10 pb-6 mb-8">
                   <div className="w-16 h-16 rounded-full border-2 border-gradientyellow flex items-center justify-center shrink-0">
                     <MapPin className="w-8 h-8 text-gradientyellow" />
@@ -1020,7 +1020,7 @@ export default function IPOLandingPage({ onNavigate }) {
               </div>
 
               {/* Other Pests */}
-              <div className="bg-[#111111] border border-white/10 rounded-xl p-8 pb-10">
+              <div className="bg-surface border border-borderDefault rounded-xl p-8 pb-10">
                 <div className="flex items-center gap-5 border-b border-white/10 pb-6 mb-8">
                   <div className="w-16 h-16 rounded-full border-2 border-gradientyellow flex items-center justify-center shrink-0">
                     <Bug className="w-8 h-8 text-gradientyellow" />
@@ -1077,7 +1077,7 @@ export default function IPOLandingPage({ onNavigate }) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Customer Loss */}
-              <div className="bg-[#111111] border border-white/10 rounded-xl p-8 pb-10">
+              <div className="bg-surface border border-borderDefault rounded-xl p-8 pb-10">
                 <div className="flex items-center gap-5 border-b border-white/10 pb-6 mb-8">
                   <div className="w-16 h-16 rounded-full border-2 border-gradientyellow flex items-center justify-center shrink-0">
                     <Users className="w-8 h-8 text-gradientyellow" />
@@ -1125,7 +1125,7 @@ export default function IPOLandingPage({ onNavigate }) {
               </div>
 
               {/* Revenue Loss */}
-              <div className="bg-[#111111] border border-white/10 rounded-xl p-8 pb-10">
+              <div className="bg-surface border border-borderDefault rounded-xl p-8 pb-10">
                 <div className="flex items-center gap-5 border-b border-white/10 pb-6 mb-8">
                   <div className="w-16 h-16 rounded-full border-2 border-gradientyellow flex items-center justify-center shrink-0">
                     <Coins className="w-8 h-8 text-gradientyellow" />

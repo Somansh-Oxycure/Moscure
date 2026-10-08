@@ -1,4 +1,5 @@
 import { useRef, useEffect } from 'react'
+import { useTheme } from '../context/ThemeContext'
 import { motion, useScroll, useTransform, useInView, animate } from 'framer-motion'
 import { X, Check, Shield, Wind, Zap, Droplets } from 'lucide-react'
 import { BRAND_VALUES, DISEASES_DATA, COMPARISON_DATA, FEATURES_DATA } from '../data/staticData'
@@ -32,6 +33,7 @@ const BADGE_ITEMS = ['✓ Chemical Free', '✓ Safe for Kids', '✓ MLID Proven'
 
 function HeroSection({ onNavigate }) {
   const sectionRef = useRef(null)
+  const { isDark } = useTheme()
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] })
 
   const mosquitoY = useTransform(scrollYProgress, [0, 1], ['0%', '-25%'])
@@ -175,7 +177,7 @@ function HeroSection({ onNavigate }) {
               className="absolute right-4 top-6 w-[72%] h-[88%] rounded-2xl overflow-hidden hero-card-glow-pink"
               style={{
                 border: '2px solid transparent',
-                backgroundImage: 'linear-gradient(#111, #111), linear-gradient(135deg, #FFD60A, #FF4D6D)',
+                backgroundImage: `linear-gradient(${isDark ? '#111' : '#F2F4F3'}, ${isDark ? '#111' : '#F2F4F3'}), linear-gradient(135deg, #FFD60A, #FF4D6D)`,
                 backgroundOrigin: 'border-box',
                 backgroundClip: 'padding-box, border-box',
                 transform: 'rotate(2deg)',
@@ -187,7 +189,7 @@ function HeroSection({ onNavigate }) {
                 width={600}
                 height={600}
                 className="w-full h-full object-contain p-6 mix-blend-luminosity opacity-80"
-                style={{ backgroundColor: '#0d1a15' }}
+                style={{ backgroundColor: isDark ? '#0d1a15' : '#FFFFFF' }}
               />
             </motion.div>
 
@@ -199,7 +201,7 @@ function HeroSection({ onNavigate }) {
               className="absolute left-2 bottom-4 w-[68%] h-[80%] rounded-2xl overflow-hidden hero-card-glow z-10 cursor-pointer"
               style={{
                 border: '2px solid transparent',
-                backgroundImage: 'linear-gradient(#0a1812, #0a1812), linear-gradient(135deg, #00F5D4, #FFD60A)',
+                backgroundImage: `linear-gradient(${isDark ? '#0a1812' : '#F2F4F3'}, ${isDark ? '#0a1812' : '#F2F4F3'}), linear-gradient(135deg, #00F5D4, #FFD60A)`,
                 backgroundOrigin: 'border-box',
                 backgroundClip: 'padding-box, border-box',
               }}
@@ -669,7 +671,7 @@ function CTASection({ onNavigate }) {
             radial-gradient(ellipse at 20% 50%, rgba(0,245,212,0.07) 0%, transparent 60%),
             radial-gradient(ellipse at 80% 50%, rgba(255,77,109,0.07) 0%, transparent 60%),
             linear-gradient(135deg, rgba(0,245,212,0.04) 0%, rgba(255,77,109,0.04) 100%),
-            #0A0A0A
+            var(--color-background)
           `,
         }}
       />

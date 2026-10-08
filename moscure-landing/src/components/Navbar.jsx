@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useLocation, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Package } from 'lucide-react'
+import { Menu, X, Package, Sun, Moon } from 'lucide-react'
 import logoImg from '../assets/logo.webp'
+import { useTheme } from '../context/ThemeContext'
 
 const NAV_LINKS = [
   { label: 'HOME', href: '/', page: 'landing' },
@@ -17,6 +18,7 @@ export default function Navbar({ onNavigate }) {
   const location = useLocation()
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { isDark, toggleTheme } = useTheme()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50)
@@ -61,7 +63,7 @@ export default function Navbar({ onNavigate }) {
               alt="Moscure UV mosquito trap official logo"
               width={64}
               height={64}
-              className="h-16 w-auto object-contain brightness-150"
+              className={`h-16 w-auto object-contain ${isDark ? 'brightness-150' : 'brightness-0'}`}
             />
           </Link>
 
@@ -74,7 +76,7 @@ export default function Navbar({ onNavigate }) {
                   onClick={(e) => handleLinkClick(link, e)}
                   className={`relative px-3 py-1.5 font-mono text-xs tracking-widest transition-colors duration-200 group ${isActiveLink(link)
                       ? 'text-gradientcyan'
-                      : 'text-textMuted hover:text-white'
+                      : 'text-textMuted hover:text-textPrimary'
                     }`}
                   aria-current={isActiveLink(link) ? 'page' : undefined}
                 >
@@ -90,12 +92,47 @@ export default function Navbar({ onNavigate }) {
             ))}
           </ul>
 
-          {/* CTA + My Orders + hamburger */}
-          <div className="flex items-center gap-3">
+          {/* CTA + My Orders + Theme Toggle + hamburger */}
+          <div className="flex items-center gap-2">
+            {/* Theme toggle button */}
+            <button
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="theme-toggle"
+              title={isDark ? 'Light mode' : 'Dark mode'}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                {isDark ? (
+                  <motion.span
+                    key="sun"
+                    initial={{ rotate: -90, opacity: 0 }}
+                    animate={{ rotate: 0, opacity: 1 }}
+                    exit={{ rotate: 90, opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                    style={{ display: 'inline-flex', alignItems: 'center' }}
+                  >
+                    <Sun size={13} />
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="moon"
+                    initial={{ rotate: 90, opacity: 0 }}
+                    animate={{ rotate: 0, opacity: 1 }}
+                    exit={{ rotate: -90, opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                    style={{ display: 'inline-flex', alignItems: 'center' }}
+                  >
+                    <Moon size={13} />
+                  </motion.span>
+                )}
+              </AnimatePresence>
+              <span className="hidden sm:inline">{isDark ? 'Light' : 'Dark'}</span>
+            </button>
+
             <Link
               to="/my-orders"
               onClick={() => onNavigate?.('myOrders')}
-              className="hidden md:inline-flex items-center gap-1.5 border border-white/15 text-white/60 hover:text-white hover:border-white/30 font-mono text-xs px-4 py-2.5 rounded-full transition-all duration-200"
+              className="hidden md:inline-flex items-center gap-1.5 border border-borderDefault text-textMuted hover:text-textPrimary hover:border-borderDefault font-mono text-xs px-4 py-2.5 rounded-full transition-all duration-200"
               aria-label="Track your Moscure order"
             >
               <Package size={13} /> My Orders
@@ -114,7 +151,7 @@ export default function Navbar({ onNavigate }) {
               onClick={() => setMobileOpen((o) => !o)}
               aria-label="Toggle navigation menu"
               aria-expanded={mobileOpen}
-              className="lg:hidden p-2 text-textMuted hover:text-white transition-colors"
+              className="lg:hidden p-2 text-textMuted hover:text-textPrimary transition-colors"
             >
               {mobileOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
@@ -155,10 +192,19 @@ export default function Navbar({ onNavigate }) {
                 </motion.li>
               ))}
               <li className="pt-4 pb-2 flex flex-col gap-2">
+                {/* Theme toggle in mobile menu */}
+                <button
+                  onClick={toggleTheme}
+                  aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                  className="w-full flex items-center justify-center gap-2 border border-borderDefault text-textMuted font-mono text-sm px-6 py-3 rounded-full transition-all duration-200 hover:border-gradientcyan hover:text-gradientcyan"
+                >
+                  {isDark ? <Sun size={15} /> : <Moon size={15} />}
+                  {isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                </button>
                 <Link
                   to="/my-orders"
                   onClick={() => { onNavigate?.('myOrders'); setMobileOpen(false) }}
-                  className="block w-full text-center border border-white/15 text-white/60 font-mono text-sm px-6 py-3 rounded-full"
+                  className="block w-full text-center border border-borderDefault text-textMuted font-mono text-sm px-6 py-3 rounded-full"
                   aria-label="Track your Moscure order"
                 >
                   My Orders
