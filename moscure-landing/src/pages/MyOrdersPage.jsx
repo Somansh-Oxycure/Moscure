@@ -120,8 +120,8 @@ function OrderCard({ order }) {
   )
 }
 
-// ─── Magic Link Login Form ───────────────────────────────────────────────────────────
-function MagicLinkLoginForm() {
+// ─── Email Verification Form ─────────────────────────────────────────────────────────
+function EmailVerificationForm() {
   const { signInWithOtp } = useAuth()
   const [email, setEmail] = useState('')
   const [stage, setStage] = useState('email') // 'email' | 'sent'
@@ -151,8 +151,8 @@ function MagicLinkLoginForm() {
           <h1 className="font-display text-4xl text-white mb-2">Track Your Order</h1>
           <p className="text-sm text-white/40">
             {stage === 'email'
-              ? 'Enter your email to receive a magic login link.'
-              : `We sent a magic link to ${email}`}
+              ? 'Enter your email to verify your email.'
+              : `We sent a verification email to ${email}`}
           </p>
         </div>
 
@@ -187,7 +187,7 @@ function MagicLinkLoginForm() {
                   disabled={loading}
                   className="w-full bg-gradientcyan text-background font-display text-lg tracking-wider py-3.5 rounded-xl flex items-center justify-center gap-2 disabled:opacity-50"
                 >
-                  {loading ? <Loader2 size={18} className="animate-spin" /> : 'Send Magic Link →'}
+                  {loading ? <Loader2 size={18} className="animate-spin" /> : 'Verify Your Email →'}
                 </motion.button>
               </motion.form>
             ) : (
@@ -198,7 +198,7 @@ function MagicLinkLoginForm() {
                 </div>
                 <h3 className="text-white font-display text-xl">Check your email</h3>
                 <p className="text-sm text-white/60 mb-2">
-                  Click the secure link we sent to verify your email. You can safely close this window or use the link to log in.
+                  Please verify your email through your mail to view your orders. Click the link sent to your inbox.
                 </p>
                 <button type="button" onClick={() => setStage('email')}
                   className="text-xs text-white/30 hover:text-white/60 transition-colors mt-2">
@@ -221,19 +221,21 @@ function OrdersView({ user, onSignOut }) {
 
   useEffect(() => {
     const fetchOrders = async () => {
+      if (!user?.id) return
       setLoading(true)
-      // Match by user_id OR matching email in shipping address
+      const userEmail = (user?.email || '').trim().toLowerCase()
+      // Match by user_id OR matching email in shipping address (case-insensitive)
       const { data, error } = await supabase
         .from('orders')
         .select('*')
-        .or(`user_id.eq.${user.id},address->>email.eq.${user.email}`)
+        .or(`user_id.eq.${user.id},address->>email.ilike.${userEmail}`)
         .order('created_at', { ascending: false })
       setLoading(false)
       if (error) { setError(error.message); return }
-      setOrders(data)
+      setOrders(data || [])
     }
     fetchOrders()
-  }, [user.id, user.email])
+  }, [user?.id, user?.email])
 
   return (
     <div className="min-h-screen bg-background py-24 px-4">
@@ -302,7 +304,7 @@ export default function MyOrdersPage() {
       ) : user ? (
         <OrdersView user={user} onSignOut={signOut} />
       ) : (
-        <MagicLinkLoginForm />
+        <EmailVerificationForm />
       )}
     </>
   )

@@ -53,7 +53,7 @@ const PRODUCT = {
   fullTitle: 'IPO Outdoor Mosquito & Insect Trap | 365nm UV LED Trap | Covers 3500 sq ft | Water Resistant, Hangable, Safe & Odor-Free Bug Trapper | 9W Energy-Efficient',
   brand: 'Moscure',
   originalPrice: 25000,
-  price: 12999,
+  price: 14999,
   currency: '₹',
   inStock: true,
   rating: 4.7,
@@ -209,7 +209,7 @@ const SCHEMA_JSON = JSON.stringify({
       url: 'https://www.moscure.com/products/moscure-ipo-outdoor-mosquito-trap',
       offers: {
         '@type': 'Offer',
-        price: '12999',
+        price: '14999',
         priceCurrency: 'INR',
         priceValidUntil: '2027-12-31',
         availability: 'https://schema.org/InStock',
@@ -745,7 +745,7 @@ export default function IPOLandingPage({ onNavigate }) {
 
   const handleWhatsApp = () => {
     window.open(
-      `https://wa.me/?text=${encodeURIComponent('Check out the Moscure IPO Outdoor Mosquito Trap — Chemical-Free, UV LED, 3500 sq ft coverage, ₹12,999\nhttps://www.moscure.com/products/moscure-ipo-outdoor-mosquito-trap')}`,
+      `https://wa.me/?text=${encodeURIComponent('Check out the Moscure IPO Outdoor Mosquito Trap — Chemical-Free, UV LED, 3500 sq ft coverage, ₹14,999\nhttps://www.moscure.com/products/moscure-ipo-outdoor-mosquito-trap')}`,
       '_blank',
       'noopener,noreferrer'
     )
@@ -754,10 +754,10 @@ export default function IPOLandingPage({ onNavigate }) {
   return (
     <>
       <Helmet>
-        <title>Moscure IPO Outdoor Mosquito Trap | UV LED Bug Trapper | 3500 sq ft Coverage | ₹12,999</title>
-        <meta name="description" content="Moscure IPO Outdoor Mosquito & Insect Trap uses 365nm UV LED technology to silently trap mosquitoes & flying insects across 3500 sq ft. Water resistant, hangable design. 100% chemical-free. Buy now at ₹12,999." />
+        <title>Moscure IPO Outdoor Mosquito Trap | UV LED Bug Trapper | 3500 sq ft Coverage | ₹14,999</title>
+        <meta name="description" content="Moscure IPO Outdoor Mosquito & Insect Trap uses 365nm UV LED technology to silently trap mosquitoes & flying insects across 3500 sq ft. Water resistant, hangable design. 100% chemical-free. Buy now at ₹14,999." />
         <meta name="keywords" content="outdoor mosquito trap India, UV mosquito killer outdoor, water resistant bug trapper, garden mosquito trap, patio mosquito catcher, dengue malaria mosquito trap outdoor, Moscure IPO, 3500 sq ft outdoor insect trap, hangable mosquito trap India" />
-        <meta property="og:title" content="Moscure IPO Outdoor Mosquito Trap — ₹12,999" />
+        <meta property="og:title" content="Moscure IPO Outdoor Mosquito Trap — ₹14,999" />
         <meta property="og:description" content="Water resistant, hangable UV LED mosquito trap. Covers 3500 sq ft. Chemical-free, monsoon ready." />
         <meta property="og:url" content="https://www.moscure.com/products/moscure-ipo-outdoor-mosquito-trap" />
         <meta property="og:type" content="product" />

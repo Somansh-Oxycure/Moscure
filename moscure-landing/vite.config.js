@@ -44,12 +44,14 @@ function prerenderPlugin(options) {
         
         await page.setRequestInterception(true)
         page.on('request', (req) => {
+          const url = req.url()
           const resourceType = req.resourceType()
+          const isLocal = url.startsWith(serverUrl) || url.startsWith('data:')
           if (
+            !isLocal ||
+            url.startsWith(`${serverUrl}/api`) ||
             resourceType === 'iframe' ||
-            resourceType === 'media' ||
-            req.url().includes('youtube.com') ||
-            req.url().includes('google.com')
+            resourceType === 'media'
           ) {
             req.abort()
           } else {

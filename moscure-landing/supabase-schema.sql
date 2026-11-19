@@ -83,10 +83,31 @@ create policy "Users can update own profile"
   on public.profiles for update
   using (auth.uid() = id);
 
--- Orders: users can read their own orders
+-- Orders: users can read their own orders (by user_id or matching verified email in address)
 create policy "Users can view own orders"
   on public.orders for select
-  using (auth.uid() = user_id);
+  using (
+    auth.uid() = user_id 
+    or 
+    lower(address->>'email') = lower(auth.jwt() ->> 'email')
+  );
+
+-- Trigger: auto-link past guest orders when customer signs up / verifies email
+create or replace function public.link_orders_on_signup()
+returns trigger language plpgsql security definer as $$
+begin
+  update public.orders
+  set user_id = new.id
+  where user_id is null 
+    and lower(address->>'email') = lower(new.email);
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created_link_orders on auth.users;
+create trigger on_auth_user_created_link_orders
+  after insert on auth.users
+  for each row execute function public.link_orders_on_signup();
 
 -- Orders: anyone can insert (needed for guest checkout)
 -- The user_id is matched or null for guests

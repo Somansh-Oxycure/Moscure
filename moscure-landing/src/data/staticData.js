@@ -184,7 +184,7 @@ export const PRODUCTS_DATA = [
     description:
       'Heavy-duty MLID and Phototaxis Technology mosquito trap built for outdoor environments. Weatherproof design protects your garden, patio, and open spaces around the clock.',
     originalPrice: '₹25,000',
-    price: '₹12,999',
+    price: '₹14,999',
     priceLabel: '',
     imageFile: 'product-outdoor',
     imageLabel: '[ IPO Unit Image ]',
