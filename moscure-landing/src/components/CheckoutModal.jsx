@@ -7,6 +7,7 @@ import { X, ChevronRight, ChevronLeft, MapPin, User, Phone, Mail, Package, Check
 import { loadRazorpayScript } from '../lib/razorpay'
 import { supabase } from '../lib/supabase'
 import { getShippingInfo, getEstimatedDeliveryLabel } from '../data/shippingRates'
+import { useTheme } from '../context/ThemeContext'
 
 // ─── Step indicator ──────────────────────────────────────────────────────────
 const STEPS = ['Cart', 'Delivery', 'Payment']
@@ -111,7 +112,7 @@ function CartStep({ product, qty, onQtyChange, onNext }) {
 }
 
 // ─── Step 2: Delivery Details ─────────────────────────────────────────────────
-function DeliveryStep({ form, onChange, errors, onNext, onBack, shippingInfo, deliveryLabel, onTestOrder, product, couponInput, setCouponInput, appliedCoupon, couponError, isValidatingCoupon, onApplyCoupon }) {
+function DeliveryStep({ form, onChange, errors, onNext, onBack, shippingInfo, deliveryLabel, onTestOrder, product, couponInput, setCouponInput, appliedCoupon, couponError, isValidatingCoupon, onApplyCoupon, onRemoveCoupon, availableOffer, isDark }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-3">
@@ -149,7 +150,24 @@ function DeliveryStep({ form, onChange, errors, onNext, onBack, shippingInfo, de
 
       {/* Coupon Section */}
       <div className="mt-2">
-        <label className="text-xs font-mono text-white/50 uppercase tracking-wider mb-1 block">Have a Coupon?</label>
+        <div className="flex items-center justify-between gap-2 mb-1.5">
+          <label className="text-xs font-mono text-white/50 uppercase tracking-wider">Have a Coupon?</label>
+          {availableOffer && !appliedCoupon && (
+            <button
+              type="button"
+              onClick={() => onApplyCoupon(availableOffer.code)}
+              disabled={isValidatingCoupon}
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-mono text-gradientcyan transition-colors ${
+                isDark
+                  ? 'bg-gradientcyan/10 hover:bg-gradientcyan/15'
+                  : 'border border-dashed border-gradientcyan/40 bg-gradientcyan/5 hover:bg-gradientcyan/15'
+              }`}
+            >
+              <Tag size={10} className="shrink-0" />
+              Apply <strong>{availableOffer.code}</strong> ({availableOffer.discount}% off)
+            </button>
+          )}
+        </div>
         <div className="flex gap-2">
           <Input 
             value={couponInput}
@@ -169,7 +187,16 @@ function DeliveryStep({ form, onChange, errors, onNext, onBack, shippingInfo, de
         </div>
         {couponError && <p className="text-xs text-red-400 mt-1.5 flex items-center gap-1"><AlertCircle size={11} />{couponError}</p>}
         {appliedCoupon && (
-          <p className="text-xs text-green-400 mt-1.5 flex items-center gap-1"><CheckCircle2 size={11} /> {appliedCoupon.discount}% discount applied</p>
+          <div className="mt-1.5 flex items-center justify-between gap-2">
+            <p className="text-xs text-green-400 flex items-center gap-1"><CheckCircle2 size={11} /> {appliedCoupon.discount}% discount applied ({appliedCoupon.code})</p>
+            <button
+              type="button"
+              onClick={onRemoveCoupon}
+              className="text-xs font-mono text-white/40 hover:text-white transition-colors underline"
+            >
+              Remove
+            </button>
+          </div>
         )}
       </div>
 
@@ -311,6 +338,7 @@ function SuccessStep({ orderId, deliveryLabel, onClose, onGoToOrders }) {
 
 // ─── Main Modal ───────────────────────────────────────────────────────────────
 export default function CheckoutModal({ product, isOpen, onClose, onGoToOrders }) {
+  const { isDark } = useTheme()
   const [step, setStep] = useState(0)
   const [qty, setQty] = useState(1)
   const [form, setForm] = useState({
@@ -326,6 +354,7 @@ export default function CheckoutModal({ product, isOpen, onClose, onGoToOrders }
   const [appliedCoupon, setAppliedCoupon] = useState(null)
   const [couponError, setCouponError] = useState('')
   const [isValidatingCoupon, setIsValidatingCoupon] = useState(false)
+  const [availableOffer, setAvailableOffer] = useState(null)
 
   // Reset when modal closes
   useEffect(() => {
@@ -334,9 +363,32 @@ export default function CheckoutModal({ product, isOpen, onClose, onGoToOrders }
         setStep(0); setQty(1); setOrderId(null); setGlobalError(null); setErrors({})
         setForm({ name: '', email: '', phone: '', line1: '', line2: '', city: '', state: '', pincode: '' })
         setCouponInput(''); setAppliedCoupon(null); setCouponError(''); setIsValidatingCoupon(false)
+        setAvailableOffer(null)
       }, 300)
     }
   }, [isOpen])
+
+  // Check if IPI promotional offer coupon is currently active
+  useEffect(() => {
+    if (!isOpen || !product?.sku?.startsWith('MOSCURE-IPI')) {
+      setAvailableOffer(null)
+      return
+    }
+    let active = true
+    fetch(`/api/validate-coupon?code=MOSCURE5&sku=${encodeURIComponent(product.sku)}`)
+      .then(async (res) => {
+        if (!res.ok) return null
+        const data = await res.json()
+        return data?.valid ? { code: data.code || 'MOSCURE5', discount: data.discount_percentage } : null
+      })
+      .then((offer) => {
+        if (active) setAvailableOffer(offer)
+      })
+      .catch(() => {
+        if (active) setAvailableOffer(null)
+      })
+    return () => { active = false }
+  }, [isOpen, product?.sku])
 
   // Track InitiateCheckout event for Meta Pixel
   useEffect(() => {
@@ -365,22 +417,30 @@ export default function CheckoutModal({ product, isOpen, onClose, onGoToOrders }
     }
   }, [form.pincode])
 
-  const handleApplyCoupon = async () => {
-    if (!couponInput.trim()) return;
+  const handleApplyCoupon = async (codeOverride) => {
+    const codeToApply = (typeof codeOverride === 'string' ? codeOverride : couponInput).trim().toUpperCase();
+    if (!codeToApply) return;
+    setCouponInput(codeToApply);
     setIsValidatingCoupon(true);
     setCouponError('');
     try {
-      const res = await fetch(`/api/validate-coupon?code=${encodeURIComponent(couponInput.trim())}&sku=${encodeURIComponent(product.sku)}`);
+      const res = await fetch(`/api/validate-coupon?code=${encodeURIComponent(codeToApply)}&sku=${encodeURIComponent(product.sku)}`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to validate coupon');
       if (data.valid) {
-        setAppliedCoupon({ code: couponInput.trim(), discount: data.discount_percentage });
+        setAppliedCoupon({ code: data.code || codeToApply, discount: data.discount_percentage });
       }
     } catch (err) {
       setCouponError(err.message);
     } finally {
       setIsValidatingCoupon(false);
     }
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponInput('');
+    setCouponError('');
   };
 
   const handleChange = useCallback((e) => {
@@ -679,6 +739,9 @@ export default function CheckoutModal({ product, isOpen, onClose, onGoToOrders }
                       couponError={couponError}
                       isValidatingCoupon={isValidatingCoupon}
                       onApplyCoupon={handleApplyCoupon}
+                      onRemoveCoupon={handleRemoveCoupon}
+                      availableOffer={availableOffer}
+                      isDark={isDark}
                     />
                     {/* Order summary row */}
                     {appliedCoupon && (

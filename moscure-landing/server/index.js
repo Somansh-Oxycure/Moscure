@@ -79,14 +79,40 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', mode: isTestMode ? 'test' : 'live', timestamp: new Date().toISOString() })
 })
 
+// ─── Coupon Helpers ───────────────────────────────────────────────────────────
+async function markCouponUsedIfSingleUse(url, key, code) {
+  if (!code) return
+  const encodedCode = encodeURIComponent(String(code).trim().toUpperCase())
+  const res = await fetch(`${url}/rest/v1/coupons?code=eq.${encodedCode}&select=code,is_single_use`, {
+    headers: { 'apikey': key, 'Authorization': `Bearer ${key}` }
+  })
+  const data = await res.json()
+  const coupon = data?.[0]
+  if (!res.ok || !coupon || coupon.is_single_use === false) return
+
+  await fetch(`${url}/rest/v1/coupons?code=eq.${encodedCode}`, {
+    method: 'PATCH',
+    headers: {
+      'apikey': key,
+      'Authorization': `Bearer ${key}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      is_used: true,
+      used_at: new Date().toISOString()
+    })
+  })
+}
+
 // ─── GET /api/validate-coupon ─────────────────────────────────────────────────
 app.get('/api/validate-coupon', async (req, res) => {
   try {
     const { code, sku } = req.query
-    if (!code) return res.status(400).json({ error: 'Coupon code required' })
+    const normalizedCode = String(code || '').trim().toUpperCase()
+    if (!normalizedCode) return res.status(400).json({ error: 'Coupon code required' })
 
     const { url, key } = getSupabaseCreds()
-    const response = await fetch(`${url}/rest/v1/coupons?code=eq.${code}&select=*`, {
+    const response = await fetch(`${url}/rest/v1/coupons?code=eq.${encodeURIComponent(normalizedCode)}&select=*`, {
       headers: { 'apikey': key, 'Authorization': `Bearer ${key}` }
     })
     const data = await response.json()
@@ -95,13 +121,14 @@ app.get('/api/validate-coupon', async (req, res) => {
     if (data.length === 0) return res.status(404).json({ error: 'Invalid coupon code' })
     const coupon = data[0]
 
-    if (coupon.is_used) return res.status(400).json({ error: 'Coupon has already been used' })
-    if (new Date(coupon.valid_until) < new Date()) return res.status(400).json({ error: 'Coupon has expired' })
-    if (coupon.product_sku && sku && !sku.startsWith(coupon.product_sku)) {
+    if (coupon.is_active === false) return res.status(400).json({ error: 'Coupon is currently inactive' })
+    if (coupon.is_single_use !== false && coupon.is_used) return res.status(400).json({ error: 'Coupon has already been used' })
+    if (coupon.valid_until && new Date(coupon.valid_until) < new Date()) return res.status(400).json({ error: 'Coupon has expired' })
+    if (coupon.product_sku && (!sku || !String(sku).startsWith(coupon.product_sku))) {
       return res.status(400).json({ error: 'Coupon is not valid for this product' })
     }
 
-    res.json({ valid: true, discount_percentage: coupon.discount_percentage })
+    res.json({ valid: true, code: coupon.code, discount_percentage: coupon.discount_percentage })
   } catch (err) {
     console.error('[validate-coupon]', err)
     res.status(500).json({ error: 'Failed to validate coupon' })
@@ -211,20 +238,10 @@ app.post('/api/verify-payment', async (req, res) => {
       const patchData = await patchRes.json()
       if (!patchRes.ok) console.error('Supabase update failed in verify-payment:', patchData)
 
-      // 3. Mark coupon as used if present
+      // 3. Mark coupon as used if present and single-use
       if (patchRes.ok && orderCouponCode) {
-        await fetch(`${url}/rest/v1/coupons?code=eq.${orderCouponCode}`, {
-          method: 'PATCH',
-          headers: {
-            'apikey': key,
-            'Authorization': `Bearer ${key}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            is_used: true,
-            used_at: new Date().toISOString()
-          })
-        }).catch(err => console.error('Failed to update coupon:', err))
+        await markCouponUsedIfSingleUse(url, key, orderCouponCode)
+          .catch(err => console.error('Failed to update coupon:', err))
       }
 
       res.json({ success: true, order: patchData?.[0] })
@@ -289,20 +306,10 @@ app.post('/api/razorpay-webhook', async (req, res) => {
             })
           })
 
-          // Mark coupon as used if present
+          // Mark coupon as used if present and single-use
           if (orderInfo.coupon_code) {
-            await fetch(`${url}/rest/v1/coupons?code=eq.${orderInfo.coupon_code}`, {
-              method: 'PATCH',
-              headers: {
-                'apikey': key,
-                'Authorization': `Bearer ${key}`,
-                'Content-Type': 'application/json'
-              },
-              body: JSON.stringify({
-                is_used: true,
-                used_at: new Date().toISOString()
-              })
-            }).catch(err => console.error('Failed to update coupon in webhook:', err))
+            await markCouponUsedIfSingleUse(url, key, orderInfo.coupon_code)
+              .catch(err => console.error('Failed to update coupon in webhook:', err))
           }
         }
       }

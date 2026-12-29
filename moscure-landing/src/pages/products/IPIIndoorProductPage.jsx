@@ -3,11 +3,12 @@ import { motion, AnimatePresence, useInView } from 'framer-motion'
 import { Helmet } from 'react-helmet-async'
 import VideoTestimonials from '../../components/VideoTestimonials'
 import { Link, useNavigate } from 'react-router-dom'
+import { useTheme } from '../../context/ThemeContext'
 import {
   Shield, HeartPulse, Maximize2, Zap, Battery,
   Sparkles, Ruler, ShieldCheck, Leaf, Volume2, Clock,
   Star, ThumbsUp, CheckCircle2, Camera, Image as ImageIcon,
-  Share2, ChevronDown, ChevronUp, Copy, MessageCircle,
+  Share2, ChevronDown, ChevronUp, Copy, MessageCircle, Tag,
 } from 'lucide-react'
 import CheckoutModal from '../../components/CheckoutModal'
 
@@ -646,13 +647,34 @@ function TrustTicker() {
 // ─── Page Root ────────────────────────────────────────────────────────────────
 
 export default function IPIIndoorProductPage({ onNavigate }) {
+  const { isDark } = useTheme()
   const navigate = useNavigate()
   const [activeImage, setActiveImage] = useState(0)
   const [mobileCtaVisible, setMobileCtaVisible] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [couponCopied, setCouponCopied] = useState(false)
+  const [offerCoupon, setOfferCoupon] = useState(null)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const heroRef = useRef(null)
   const ctaRef = useRef(null)
+
+  // Check if the IPI promotional coupon is active
+  useEffect(() => {
+    let active = true
+    fetch(`/api/validate-coupon?code=MOSCURE5&sku=${encodeURIComponent(PRODUCT.sku)}`)
+      .then(async (res) => {
+        if (!res.ok) return null
+        const data = await res.json()
+        return data?.valid ? { code: data.code || 'MOSCURE5', discount: data.discount_percentage } : null
+      })
+      .then((offer) => {
+        if (active) setOfferCoupon(offer)
+      })
+      .catch(() => {
+        if (active) setOfferCoupon(null)
+      })
+    return () => { active = false }
+  }, [])
 
   // Track ViewContent event for Meta Pixel
   useEffect(() => {
@@ -692,6 +714,13 @@ export default function IPIIndoorProductPage({ onNavigate }) {
     navigator.clipboard.writeText('https://www.moscure.com/products/moscure-ipi-indoor-mosquito-trap')
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
+  }
+
+  const handleCopyCoupon = () => {
+    if (!offerCoupon) return
+    navigator.clipboard.writeText(offerCoupon.code)
+    setCouponCopied(true)
+    setTimeout(() => setCouponCopied(false), 2000)
   }
 
   const handleWhatsApp = () => {
@@ -830,20 +859,57 @@ export default function IPIIndoorProductPage({ onNavigate }) {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="flex items-end gap-3 flex-wrap"
+              className="flex flex-col gap-3"
             >
-              <div className="flex items-baseline gap-1">
-                <span className="font-body text-sm text-textMuted">{PRODUCT.currency}</span>
-                <span className="font-display text-3xl text-textMuted line-through mr-2">{PRODUCT.originalPrice.toLocaleString('en-IN')}</span>
-                <span className="font-display text-5xl text-white leading-none">
-                  ₹{PRODUCT.price.toLocaleString('en-IN')}
+              <div className="flex items-end gap-3 flex-wrap">
+                <div className="flex items-baseline gap-1">
+                  <span className="font-body text-sm text-textMuted">{PRODUCT.currency}</span>
+                  <span className="font-display text-3xl text-textMuted line-through mr-2">{PRODUCT.originalPrice.toLocaleString('en-IN')}</span>
+                  <span className="font-display text-5xl text-white leading-none">
+                    ₹{PRODUCT.price.toLocaleString('en-IN')}
+                  </span>
+                </div>
+                <span className="flex items-center gap-1.5 font-body text-sm text-gradientcyan font-medium">
+                  <span className="w-2 h-2 rounded-full bg-gradientcyan inline-block" />
+                  In Stock
                 </span>
-                <span className="font-mono text-xs text-textMuted uppercase"></span>
               </div>
-              <span className="flex items-center gap-1.5 font-body text-sm text-gradientcyan font-medium">
-                <span className="w-2 h-2 rounded-full bg-gradientcyan inline-block" />
-                In Stock
-              </span>
+
+              {/* Minimal inline coupon pill (auto-hidden if disabled in Supabase) */}
+              {offerCoupon && (
+                <button
+                  type="button"
+                  onClick={handleCopyCoupon}
+                  title="Copy coupon code"
+                  className={`self-start inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 transition-all group ${
+                    isDark
+                      ? 'bg-gradientcyan/10 hover:bg-gradientcyan/15'
+                      : 'border border-dashed border-gradientcyan/40 bg-gradientcyan/5 hover:bg-gradientcyan/10'
+                  }`}
+                >
+                  <Tag className="w-3.5 h-3.5 text-gradientcyan shrink-0" />
+                  <span className="font-body text-xs text-textMuted">
+                    Extra <span className="text-gradientcyan font-semibold">{offerCoupon.discount}% off</span>
+                    <span className="hidden sm:inline">
+                      {' '}· Pay ₹{(PRODUCT.price - Math.floor(PRODUCT.price * (offerCoupon.discount / 100))).toLocaleString('en-IN')}
+                    </span>
+                  </span>
+                  <span className="h-3 w-px bg-gradientcyan/25" />
+                  <span className="font-mono text-xs font-bold tracking-wider text-gradientcyan flex items-center gap-1">
+                    {couponCopied ? (
+                      <>
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        {offerCoupon.code}
+                        <Copy className="w-3 h-3 opacity-70 group-hover:opacity-100 transition-opacity" />
+                      </>
+                    )}
+                  </span>
+                </button>
+              )}
             </motion.div>
 
             {/* Block 7 — CTA buttons */}

@@ -176,3 +176,23 @@ on conflict (code) do nothing;
 -- 7. Alter orders table to include coupon
 alter table public.orders
 add column if not exists coupon_code text;
+
+-- 8. Support reusable / manually toggled promo coupons (e.g. MOSCURE5 for IPI only)
+alter table public.coupons
+  add column if not exists is_single_use boolean not null default true,
+  add column if not exists is_active boolean not null default true;
+
+insert into public.coupons (code, discount_percentage, valid_until, product_sku, is_single_use, is_active)
+values
+  ('MOSCURE5', 5, '2099-12-31 23:59:59+05:30', 'MOSCURE-IPI', false, true)
+on conflict (code) do update
+  set discount_percentage = excluded.discount_percentage,
+      valid_until = excluded.valid_until,
+      product_sku = excluded.product_sku,
+      is_single_use = excluded.is_single_use,
+      is_active = excluded.is_active;
+
+-- To turn MOSCURE5 off manually:
+-- update public.coupons set is_active = false where code = 'MOSCURE5';
+-- To turn MOSCURE5 back on:
+-- update public.coupons set is_active = true where code = 'MOSCURE5';
