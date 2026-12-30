@@ -83,6 +83,9 @@ function OrderRow({ order, onSave }) {
   const [estDelivery, setEstDelivery] = useState(order.estimated_delivery ?? '')
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [saveError, setSaveError] = useState(null)
+
+  const hasPaymentId = Boolean(order.razorpay_payment_id && String(order.razorpay_payment_id).trim())
 
   const createdAt = new Date(order.created_at).toLocaleDateString('en-IN', {
     day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
@@ -90,14 +93,21 @@ function OrderRow({ order, onSave }) {
   const totalINR = (order.amount_paise / 100).toLocaleString('en-IN')
 
   const handleSave = async () => {
+    if (!hasPaymentId) return
     setSaving(true)
-    await onSave(order.id, { status, vendor_order_id: vendorId || null, estimated_delivery: estDelivery || null })
-    setSaving(false)
-    setSaved(true)
-    setTimeout(() => setSaved(false), 2000)
+    setSaveError(null)
+    try {
+      await onSave(order.id, { status, vendor_order_id: vendorId || null, estimated_delivery: estDelivery || null })
+      setSaved(true)
+      setTimeout(() => setSaved(false), 2000)
+    } catch (err) {
+      setSaveError(err.message || 'Failed to update order')
+    } finally {
+      setSaving(false)
+    }
   }
 
-  const isDirty = status !== order.status || vendorId !== (order.vendor_order_id ?? '') || estDelivery !== (order.estimated_delivery ?? '')
+  const isDirty = hasPaymentId && (status !== order.status || vendorId !== (order.vendor_order_id ?? '') || estDelivery !== (order.estimated_delivery ?? ''))
 
   return (
     <div className="bg-white/3 border border-white/8 rounded-xl overflow-hidden hover:bg-white/5 transition-colors">
@@ -254,22 +264,35 @@ function OrderRow({ order, onSave }) {
 
               {/* Admin Controls Area */}
               <div className="bg-background rounded-xl border border-borderDefault p-5">
-                 <h3 className="text-sm font-mono text-gradientcyan uppercase tracking-wider mb-4 flex items-center gap-2">
-                   <Save size={16} /> Admin Controls
-                 </h3>
+                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                   <h3 className="text-sm font-mono text-gradientcyan uppercase tracking-wider flex items-center gap-2">
+                     <Save size={16} /> Admin Controls
+                   </h3>
+                   {!hasPaymentId && (
+                     <span className="inline-flex items-center gap-1.5 text-xs font-mono text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-2.5 py-1">
+                       <Lock size={12} /> Payment ID missing — status locked
+                     </span>
+                   )}
+                 </div>
+                 {saveError && (
+                   <p className="text-xs text-red-400 flex items-center gap-1 mb-3">
+                     <AlertCircle size={12} /> {saveError}
+                   </p>
+                 )}
                  <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-end">
                   <div>
                     <label className="text-xs text-white/40 font-mono uppercase tracking-wider block mb-2">Update Status</label>
                     <select
                       value={status}
                       onChange={e => setStatus(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gradientcyan/50 transition-colors"
+                      disabled={!hasPaymentId}
+                      className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gradientcyan/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {STATUS_OPTIONS.map(s => {
                         const statusLevels = { unpaid: 0, confirmed: 1, packed: 2, dispatched: 3, delivered: 4 }
                         const currentLevel = statusLevels[order.status] ?? 0
                         const optionLevel = statusLevels[s.value] ?? 0
-                        const isDisabled = optionLevel < currentLevel
+                        const isDisabled = optionLevel < currentLevel || (!hasPaymentId && s.value !== order.status)
 
                         return (
                           <option
@@ -290,8 +313,9 @@ function OrderRow({ order, onSave }) {
                     <input
                       value={vendorId}
                       onChange={e => setVendorId(e.target.value)}
+                      disabled={!hasPaymentId}
                       placeholder="e.g. VEND-98765"
-                      className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white placeholder-white/20 focus:outline-none focus:border-gradientcyan/50 transition-colors"
+                      className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white placeholder-white/20 focus:outline-none focus:border-gradientcyan/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     />
                   </div>
 
@@ -302,7 +326,8 @@ function OrderRow({ order, onSave }) {
                         type="date"
                         value={estDelivery}
                         onChange={e => setEstDelivery(e.target.value)}
-                        className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gradientcyan/50 transition-colors min-w-[130px]"
+                        disabled={!hasPaymentId}
+                        className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gradientcyan/50 transition-colors min-w-[130px] disabled:opacity-50 disabled:cursor-not-allowed"
                       />
                       <motion.button
                         whileHover={{ scale: isDirty ? 1.05 : 1 }}
@@ -358,19 +383,19 @@ function AdminDashboard() {
   useEffect(() => { fetchOrders() }, [fetchOrders])
 
   const handleSave = async (orderId, updates) => {
-    try {
-      await fetch(`/api/admin/orders/${orderId}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-admin-password': import.meta.env.VITE_ADMIN_PASSWORD,
-        },
-        body: JSON.stringify(updates),
-      })
-      setOrders(prev => prev.map(o => o.id === orderId ? { ...o, ...updates } : o))
-    } catch (err) {
-      console.error('Save error:', err)
+    const res = await fetch(`/api/admin/orders/${orderId}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-admin-password': import.meta.env.VITE_ADMIN_PASSWORD,
+      },
+      body: JSON.stringify(updates),
+    })
+    const data = await res.json()
+    if (!res.ok) {
+      throw new Error(data.error || 'Failed to update order')
     }
+    setOrders(prev => prev.map(o => o.id === orderId ? data : o))
   }
 
   const filtered = orders.filter(o => {

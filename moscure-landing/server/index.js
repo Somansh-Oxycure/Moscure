@@ -350,35 +350,49 @@ app.patch('/api/admin/orders/:id', requireAdmin, async (req, res) => {
     }
 
     const { url, key } = getSupabaseCreds()
-    
+
+    const getRes = await fetch(`${url}/rest/v1/orders?id=eq.${encodeURIComponent(id)}&select=status,status_history,razorpay_payment_id`, {
+      headers: { 'apikey': key, 'Authorization': `Bearer ${key}` }
+    })
+    const currentData = await getRes.json()
+    if (!getRes.ok) throw new Error(currentData.message || 'Supabase GET error')
+
+    const currentOrder = currentData?.[0]
+    if (!currentOrder) {
+      return res.status(404).json({ error: 'Order not found' })
+    }
+
+    const hasPaymentId = Boolean(currentOrder.razorpay_payment_id && String(currentOrder.razorpay_payment_id).trim())
+    if (!hasPaymentId) {
+      return res.status(400).json({ error: 'Cannot update an order without a Payment ID.' })
+    }
+
     const updates = {}
 
     if (status !== undefined) {
-      const getRes = await fetch(`${url}/rest/v1/orders?id=eq.${id}&select=status,status_history`, {
-        headers: { 'apikey': key, 'Authorization': `Bearer ${key}` }
-      })
-      const currentData = await getRes.json()
-      const currentOrder = currentData?.[0]
-
       const statusLevels = { unpaid: 0, confirmed: 1, packed: 2, dispatched: 3, delivered: 4 }
-      const currentLevel = statusLevels[currentOrder?.status] ?? 0
+      const currentLevel = statusLevels[currentOrder.status] ?? 0
       const newLevel = statusLevels[status] ?? 0
 
       if (newLevel < currentLevel) {
-        return res.status(400).json({ error: `Cannot revert order status from '${currentOrder?.status}' back to '${status}'.` })
+        return res.status(400).json({ error: `Cannot revert order status from '${currentOrder.status}' back to '${status}'.` })
       }
 
-      if (status !== currentOrder?.status) {
-        const statusHistory = currentOrder?.status_history || []
+      if (status !== currentOrder.status) {
+        const statusHistory = currentOrder.status_history || []
         updates.status_history = [...statusHistory, { status, timestamp: new Date().toISOString() }]
       }
+      updates.status = status
     }
 
-    if (status !== undefined) updates.status = status
     if (vendor_order_id !== undefined) updates.vendor_order_id = vendor_order_id
     if (estimated_delivery !== undefined) updates.estimated_delivery = estimated_delivery
 
-    const patchRes = await fetch(`${url}/rest/v1/orders?id=eq.${id}`, {
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ error: 'No valid fields to update' })
+    }
+
+    const patchRes = await fetch(`${url}/rest/v1/orders?id=eq.${encodeURIComponent(id)}`, {
       method: 'PATCH',
       headers: {
         'apikey': key,
